@@ -1,5 +1,17 @@
 import time
 import streamlit as st
+st.markdown(
+    """
+    <style>
+    @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap');
+
+    html, body, [class*="css"], .stApp, button, input, textarea, [data-testid="stDialog"] {
+        font-family: 'IBM Plex Sans Thai', sans-serif !important;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
 
 st.markdown(
     """
