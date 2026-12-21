@@ -16,42 +16,47 @@ st.markdown(
 
 st.title("⏱️ เกมเติมศัพท์จับเวลา")
 
-if "ans1_val" not in st.session_state:
-    st.session_state.ans1_val = ""
-if "ans2_val" not in st.session_state:
-    st.session_state.ans2_val = ""
+for i in range(1, 11):
+    key = f"ans{i}_val"
+    if key not in st.session_state:
+        st.session_state[key] = ""
 
 
 def reset_game():
-    st.session_state.ans1_val = ""
-    st.session_state.ans2_val = ""
+    for i in range(1, 11):
+        st.session_state[f"ans{i}_val"] = ""
     st.session_state.start = time.time()
     st.session_state.is_ended = False
 
 
 @st.dialog("📊 สรุปผลการเล่นเกม")
-def show_result_dialog(ans1, ans2):
+def show_result_dialog(answers):
     st.balloons()
+    correct_answers = [
+        "apple",
+        "fish",
+        "banana",
+        "orange",
+        "mango",
+        "lemon",
+        "pencil",
+        "key",
+        "car",
+        "gift",
+    ]
     score = 0
 
-    u_ans1 = ans1.strip().lower()
-    u_ans2 = ans2.strip().lower()
+    for i, (user_ans, correct) in enumerate(zip(answers, correct_answers), start=1):
+        u_ans = user_ans.strip().lower()
+        if u_ans == correct:
+            st.success(f"✅ ข้อ {i}: ถูกต้อง")
+            score += 1
+        else:
+            st.error(f"❌ ข้อ {i}: ยังไม่ถูกต้อง (คุณตอบ '{u_ans}')")
 
-    if u_ans1 == "apple":
-        st.success("✅ ข้อ 1: ถูกต้อง")
-        score += 1
-    else:
-        st.error(f"❌ ข้อ 1: ยังไม่ถูกต้อง (คุณตอบ '{u_ans1}')")
+    st.info(f"🏆 ได้คะแนนรวม: {score} / 10 คะแนน")
 
-    if u_ans2 == "fish":
-        st.success("✅ ข้อ 2: ถูกต้อง")
-        score += 1
-    else:
-        st.error(f"❌ ข้อ 2: ยังไม่ถูกต้อง (คุณตอบ '{u_ans2}')")
-
-    st.info(f"🏆 ได้คะแนนรวม: {score} คะแนน")
-
-    if score == 2:
+    if score == 10:
         st.success("🎉 You win!")
     else:
         st.error("💀 You lose!")
@@ -60,7 +65,7 @@ def show_result_dialog(ans1, ans2):
 st.button("🎮 เริ่มเล่นเกม", on_click=reset_game)
 
 if "start" in st.session_state and not st.session_state.get("is_ended", False):
-    time_left = int(30 - (time.time() - st.session_state.start))
+    time_left = int(60 - (time.time() - st.session_state.start))
 
     if time_left > 0:
         st.error(f"⏳ เหลือเวลา: {time_left} วินาที")
@@ -70,17 +75,24 @@ if "start" in st.session_state and not st.session_state.get("is_ended", False):
 
 st.divider()
 
-ans1 = st.text_input(
+questions = [
     "ข้อ 1: An `a _ _ l e` a day keeps the doctor away. 🍎",
-    value=st.session_state.ans1_val,
-)
-ans2 = st.text_input(
     "ข้อ 2: Cats love to eat `f _ s h`. 🐟",
-    value=st.session_state.ans2_val,
-)
+    "ข้อ 3: Monkeys love to eat yellow `b _ n _ n _`. 🍌",
+    "ข้อ 4: This round fruit is full of vitamin C: `o _ _ n g e`. 🍊",
+    "ข้อ 5: A sweet tropical fruit in Thailand: `m _ n _ o`. 🥭",
+    "ข้อ 6: A sour yellow fruit: `l _ m _ n`. 🍋",
+    "ข้อ 7: You use a `p _ n _ i l` to write and erase. ✏️",
+    "ข้อ 8: You need a `k _ _` to unlock the door. 🔑",
+    "ข้อ 9: My dad drives a red `c _ _` to work. 🚗",
+    "ข้อ 10: I got a birthday `g _ _ t` box today. 🎁",
+]
 
-st.session_state.ans1_val = ans1
-st.session_state.ans2_val = ans2
+user_answers = []
+for i, q in enumerate(questions, start=1):
+    val = st.text_input(q, value=st.session_state[f"ans{i}_val"])
+    st.session_state[f"ans{i}_val"] = val
+    user_answers.append(val)
 
 if "start" in st.session_state and not st.session_state.get("is_ended", False):
     if st.button("📥 ส่งคำตอบ"):
@@ -91,7 +103,7 @@ if "start" in st.session_state and not st.session_state.get("is_ended", False):
     st.rerun()
 
 if st.session_state.get("is_ended", False):
-    show_result_dialog(ans1, ans2)
+    show_result_dialog(user_answers)
 
 st.divider()
 st.write("นางสาวธัญพิมล แสนใจพรม เลขที่ 14 ม.4/5")
